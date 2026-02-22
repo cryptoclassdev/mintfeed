@@ -1,16 +1,16 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { WalletButton } from '@mintfeed/ui';
 import { colors, typography, spacing } from '@mintfeed/ui';
-import { useWallet } from '../../src/hooks/useWallet';
 import { SOLANA_CLUSTER } from '@mintfeed/shared';
 
 export default function WalletScreen() {
-  const { connected, publicKey, connect, disconnect } = useWallet();
+  const insets = useSafeAreaInsets();
 
   return (
     <View style={styles.container}>
-      <View style={styles.content}>
+      <View style={[styles.content, { paddingTop: insets.top + spacing.lg }]}>
         <Text style={styles.title}>Wallet</Text>
         <Text style={styles.subtitle}>
           Connect your Solana wallet to unlock future features like tipping and
@@ -22,21 +22,19 @@ export default function WalletScreen() {
           <Text style={styles.cardValue}>{SOLANA_CLUSTER}</Text>
         </View>
 
-        {connected && publicKey && (
-          <View style={styles.card}>
-            <Text style={styles.cardLabel}>Address</Text>
-            <Text style={styles.cardValue} numberOfLines={1}>
-              {publicKey}
-            </Text>
-          </View>
-        )}
+        <View style={styles.card}>
+          <Text style={styles.cardLabel}>Status</Text>
+          <Text style={styles.cardValue}>Coming soon — requires development build</Text>
+        </View>
 
         <View style={styles.buttonContainer}>
           <WalletButton
-            connected={connected}
-            publicKey={publicKey}
-            onConnect={connect}
-            onDisconnect={disconnect}
+            connected={false}
+            publicKey={null}
+            onConnect={() => {
+              console.log('Wallet connection requires a development build');
+            }}
+            onDisconnect={() => {}}
           />
         </View>
       </View>
@@ -52,7 +50,7 @@ const styles = StyleSheet.create({
   content: {
     flex: 1,
     paddingHorizontal: spacing.cardPaddingH,
-    paddingTop: 80,
+    paddingTop: spacing.lg,
     gap: spacing.lg,
   },
   title: {

@@ -1,21 +1,20 @@
 import React, { useCallback } from 'react';
 import {
   View,
-  FlatList,
   ActivityIndicator,
   Text,
-  Dimensions,
+  useWindowDimensions,
   RefreshControl,
   StyleSheet,
 } from 'react-native';
+import { FlashList } from '@shopify/flash-list';
 import { NewsCard } from '@mintfeed/ui';
 import { colors } from '@mintfeed/ui';
 import { useFeed } from '../../src/hooks/useFeed';
 import type { NewsItem } from '@mintfeed/shared';
 
-const { height: SCREEN_HEIGHT } = Dimensions.get('window');
-
 export default function FeedScreen() {
+  const { height: screenHeight } = useWindowDimensions();
   const { items, isLoading, fetchNextPage, hasNextPage, refetch } = useFeed();
 
   const renderItem = useCallback(
@@ -38,12 +37,13 @@ export default function FeedScreen() {
 
   return (
     <View style={styles.container}>
-      <FlatList
+      <FlashList
         data={items}
         renderItem={renderItem}
         keyExtractor={(item) => item.id}
+        estimatedItemSize={screenHeight}
         pagingEnabled
-        snapToInterval={SCREEN_HEIGHT}
+        snapToInterval={screenHeight}
         decelerationRate="fast"
         showsVerticalScrollIndicator={false}
         onEndReached={handleEndReached}

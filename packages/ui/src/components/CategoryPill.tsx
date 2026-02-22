@@ -24,6 +24,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.categoryPillPadding * 2,
     paddingVertical: spacing.categoryPillPadding,
     borderRadius: 999,
+    borderCurve: 'continuous',
     alignSelf: 'flex-start',
   },
   text: {

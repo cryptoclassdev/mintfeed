@@ -1,6 +1,6 @@
 import React from 'react';
 import { Tabs } from 'expo-router';
-import { Text } from 'react-native';
+import { Text, StyleSheet } from 'react-native';
 
 export default function TabLayout() {
   return (
@@ -22,7 +22,7 @@ export default function TabLayout() {
         options={{
           title: 'Feed',
           tabBarIcon: ({ color }) => (
-            <Text style={{ color, fontSize: 20 }}>&#x25C9;</Text>
+            <Text style={[styles.tabIcon, { color }]}>&#x25C9;</Text>
           ),
         }}
       />
@@ -31,7 +31,7 @@ export default function TabLayout() {
         options={{
           title: 'Explore',
           tabBarIcon: ({ color }) => (
-            <Text style={{ color, fontSize: 20 }}>&#x25CE;</Text>
+            <Text style={[styles.tabIcon, { color }]}>&#x25CE;</Text>
           ),
         }}
       />
@@ -40,10 +40,16 @@ export default function TabLayout() {
         options={{
           title: 'Wallet',
           tabBarIcon: ({ color }) => (
-            <Text style={{ color, fontSize: 20 }}>&#x25C8;</Text>
+            <Text style={[styles.tabIcon, { color }]}>&#x25C8;</Text>
           ),
         }}
       />
     </Tabs>
   );
 }
+
+const styles = StyleSheet.create({
+  tabIcon: {
+    fontSize: 20,
+  },
+});

@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, StyleSheet, Dimensions, Linking } from 'react-native';
+import { View, Text, StyleSheet, useWindowDimensions, Linking } from 'react-native';
 import { colors } from '../theme/colors';
 import { typography } from '../theme/typography';
 import { spacing } from '../theme/spacing';
@@ -7,13 +7,13 @@ import { CategoryPill } from './CategoryPill';
 import { ActionBar } from './ActionBar';
 import type { NewsItem } from '@mintfeed/shared';
 
-const { height: SCREEN_HEIGHT } = Dimensions.get('window');
-
 interface NewsCardProps {
   item: NewsItem;
 }
 
-export function NewsCard({ item }: NewsCardProps) {
+export const NewsCard = React.memo(function NewsCard({ item }: NewsCardProps) {
+  const { height: screenHeight } = useWindowDimensions();
+
   const handleSource = () => {
     Linking.openURL(item.url);
   };
@@ -21,7 +21,7 @@ export function NewsCard({ item }: NewsCardProps) {
   const timeAgo = getTimeAgo(item.publishedAt);
 
   return (
-    <View style={styles.card}>
+    <View style={[styles.card, { height: screenHeight }]}>
       <View style={styles.content}>
         <CategoryPill category={item.category} />
         <Text style={styles.headline}>{item.title}</Text>
@@ -33,7 +33,7 @@ export function NewsCard({ item }: NewsCardProps) {
       <ActionBar onSource={handleSource} sourceName={item.source} />
     </View>
   );
-}
+});
 
 function getTimeAgo(dateStr: string): string {
   const diff = Date.now() - new Date(dateStr).getTime();
@@ -46,8 +46,8 @@ function getTimeAgo(dateStr: string): string {
 
 const styles = StyleSheet.create({
   card: {
-    height: SCREEN_HEIGHT,
     backgroundColor: colors.card,
+    borderCurve: 'continuous',
     justifyContent: 'space-between',
   },
   content: {

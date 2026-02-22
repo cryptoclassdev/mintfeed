@@ -1,5 +1,5 @@
 import React from 'react';
-import { TouchableOpacity, Text, StyleSheet, View } from 'react-native';
+import { Pressable, Text, StyleSheet, View } from 'react-native';
 import { colors } from '../theme/colors';
 import { typography } from '../theme/typography';
 import { spacing } from '../theme/spacing';
@@ -18,17 +18,17 @@ export function WalletButton({ connected, publicKey, onConnect, onDisconnect }: 
       <View style={styles.connectedContainer}>
         <View style={styles.indicator} />
         <Text style={styles.address}>{shortAddr}</Text>
-        <TouchableOpacity onPress={onDisconnect} style={styles.disconnectButton}>
+        <Pressable onPress={onDisconnect} style={styles.disconnectButton}>
           <Text style={styles.disconnectText}>Disconnect</Text>
-        </TouchableOpacity>
+        </Pressable>
       </View>
     );
   }
 
   return (
-    <TouchableOpacity onPress={onConnect} style={styles.connectButton}>
+    <Pressable onPress={onConnect} style={styles.connectButton}>
       <Text style={styles.connectText}>Connect Wallet</Text>
-    </TouchableOpacity>
+    </Pressable>
   );
 }
 
@@ -38,6 +38,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.sm + 4,
     borderRadius: 12,
+    borderCurve: 'continuous',
     alignItems: 'center',
   },
   connectText: {
@@ -51,6 +52,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm + 4,
     borderRadius: 12,
+    borderCurve: 'continuous',
     gap: spacing.sm,
   },
   indicator: {
