@@ -3,13 +3,11 @@ export interface NewsItem {
   title: string;
   summary: string;
   source: string;
+  author: string;
   url: string;
-  category: NewsCategory;
-  imageUrl?: string;
+  imageUrl: string;
   publishedAt: string;
 }
-
-export type NewsCategory = 'BTC' | 'ETH' | 'DeFi' | 'NFT' | 'Regulation' | 'AI';
 
 export interface NewsFeedResponse {
   items: NewsItem[];

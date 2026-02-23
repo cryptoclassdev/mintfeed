@@ -1,90 +1,60 @@
-import React, { useState, useCallback } from 'react';
+import React, { useCallback } from 'react';
 import {
   View,
   Text,
-  Pressable,
   StyleSheet,
   ActivityIndicator,
+  Pressable,
+  Linking,
+  Image,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FlashList } from '@shopify/flash-list';
-import { NewsCard } from '@mintfeed/ui';
 import { colors, typography, spacing } from '@mintfeed/ui';
-import { NEWS_CATEGORIES } from '@mintfeed/shared';
-import type { NewsCategory, NewsItem } from '@mintfeed/shared';
-import { useFeedByCategory } from '../../src/hooks/useFeed';
+import { useFeed } from '../../src/hooks/useFeed';
+import type { NewsItem } from '@mintfeed/shared';
 
-function CategoryFilter({
-  selected,
-  onSelect,
-}: {
-  selected: NewsCategory;
-  onSelect: (cat: NewsCategory) => void;
-}) {
-  const categoryColors: Record<NewsCategory, string> = {
-    BTC: '#F7931A',
-    ETH: '#627EEA',
-    DeFi: '#00F5A0',
-    NFT: '#FF6B6B',
-    Regulation: '#FFD93D',
-    AI: '#7B61FF',
-  };
+function CompactNewsCard({ item }: { item: NewsItem }) {
+  const timeAgo = getTimeAgo(item.publishedAt);
 
   return (
-    <View style={filterStyles.container}>
-      {NEWS_CATEGORIES.map((cat) => (
-        <Pressable
-          key={cat}
-          onPress={() => onSelect(cat as NewsCategory)}
-          style={[
-            filterStyles.pill,
-            {
-              backgroundColor:
-                selected === cat
-                  ? categoryColors[cat as NewsCategory]
-                  : categoryColors[cat as NewsCategory] + '20',
-            },
-          ]}
-        >
-          <Text
-            style={[
-              filterStyles.text,
-              { color: selected === cat ? '#0A0A0A' : categoryColors[cat as NewsCategory] },
-            ]}
-          >
-            {cat}
-          </Text>
-        </Pressable>
-      ))}
-    </View>
+    <Pressable
+      onPress={() => Linking.openURL(item.url)}
+      style={styles.compactCard}
+    >
+      <Image
+        source={{ uri: item.imageUrl }}
+        style={styles.compactImage}
+        resizeMode="cover"
+      />
+      <View style={styles.compactContent}>
+        <Text style={styles.compactSource} numberOfLines={1}>
+          {item.source} · {timeAgo}
+        </Text>
+        <Text style={styles.compactTitle} numberOfLines={3}>
+          {item.title}
+        </Text>
+      </View>
+    </Pressable>
   );
 }
 
-const filterStyles = StyleSheet.create({
-  container: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8,
-    paddingHorizontal: spacing.cardPaddingH,
-    paddingVertical: spacing.md,
-  },
-  pill: {
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 999,
-  },
-  text: {
-    ...typography.label,
-  },
-});
+function getTimeAgo(dateStr: string): string {
+  const diff = Date.now() - new Date(dateStr).getTime();
+  const minutes = Math.floor(diff / 60000);
+  if (minutes < 1) return 'just now';
+  if (minutes < 60) return `${minutes}m ago`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${hours}h ago`;
+  return `${Math.floor(hours / 24)}d ago`;
+}
 
 export default function ExploreScreen() {
-  const [selected, setSelected] = useState<NewsCategory>('BTC');
-  const { data, isLoading } = useFeedByCategory(selected);
+  const { items, isLoading } = useFeed();
   const insets = useSafeAreaInsets();
 
   const renderItem = useCallback(
-    ({ item }: { item: NewsItem }) => <NewsCard item={item} />,
+    ({ item }: { item: NewsItem }) => <CompactNewsCard item={item} />,
     []
   );
 
@@ -93,18 +63,18 @@ export default function ExploreScreen() {
       <View style={[styles.header, { paddingTop: insets.top + spacing.md }]}>
         <Text style={styles.title}>Explore</Text>
       </View>
-      <CategoryFilter selected={selected} onSelect={setSelected} />
       {isLoading ? (
         <View style={styles.center}>
           <ActivityIndicator size="large" color={colors.primary} />
         </View>
       ) : (
         <FlashList
-          data={data?.items ?? []}
+          data={items}
           renderItem={renderItem}
           keyExtractor={(item) => item.id}
-          estimatedItemSize={600}
+          estimatedItemSize={120}
           showsVerticalScrollIndicator={false}
+          contentContainerStyle={{ paddingHorizontal: spacing.md }}
         />
       )}
     </View>
@@ -118,6 +88,7 @@ const styles = StyleSheet.create({
   },
   header: {
     paddingHorizontal: spacing.cardPaddingH,
+    paddingBottom: spacing.md,
   },
   title: {
     ...typography.headline,
@@ -128,5 +99,35 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
+  },
+  compactCard: {
+    flexDirection: 'row',
+    backgroundColor: colors.card,
+    borderRadius: 12,
+    marginBottom: 12,
+    overflow: 'hidden',
+    height: 100,
+  },
+  compactImage: {
+    width: 100,
+    height: 100,
+    backgroundColor: colors.background,
+  },
+  compactContent: {
+    flex: 1,
+    padding: 12,
+    justifyContent: 'center',
+    gap: 6,
+  },
+  compactSource: {
+    ...typography.caption,
+    color: colors.primary,
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
+  },
+  compactTitle: {
+    ...typography.label,
+    color: colors.textPrimary,
+    lineHeight: 20,
   },
 });

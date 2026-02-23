@@ -22,7 +22,3 @@ export function useFeed() {
     refetch: query.refetch,
   };
 }
-
-export function useFeedByCategory(category: string) {
-  return trpc.news.byCategory.useQuery({ category });
-}

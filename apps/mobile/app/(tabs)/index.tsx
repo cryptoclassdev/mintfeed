@@ -8,14 +8,13 @@ import {
   StyleSheet,
 } from 'react-native';
 import { FlashList } from '@shopify/flash-list';
-import { NewsCard } from '@mintfeed/ui';
-import { colors } from '@mintfeed/ui';
+import { NewsCard, colors } from '@mintfeed/ui';
 import { useFeed } from '../../src/hooks/useFeed';
 import type { NewsItem } from '@mintfeed/shared';
 
 export default function FeedScreen() {
   const { height: screenHeight } = useWindowDimensions();
-  const { items, isLoading, fetchNextPage, hasNextPage, refetch } = useFeed();
+  const { items, isLoading, isError, fetchNextPage, hasNextPage, refetch } = useFeed();
 
   const renderItem = useCallback(
     ({ item }: { item: NewsItem }) => <NewsCard item={item} />,
@@ -30,7 +29,16 @@ export default function FeedScreen() {
     return (
       <View style={styles.center}>
         <ActivityIndicator size="large" color={colors.primary} />
-        <Text style={styles.loadingText}>Loading feed...</Text>
+        <Text style={styles.loadingText}>Loading news...</Text>
+      </View>
+    );
+  }
+
+  if (isError || items.length === 0) {
+    return (
+      <View style={styles.center}>
+        <Text style={styles.errorText}>Failed to load news</Text>
+        <Text style={styles.loadingText}>Pull down to retry</Text>
       </View>
     );
   }
@@ -72,8 +80,13 @@ const styles = StyleSheet.create({
     backgroundColor: colors.background,
   },
   loadingText: {
-    marginTop: 16,
+    marginTop: 12,
     color: colors.textSecondary,
     fontSize: 15,
+  },
+  errorText: {
+    color: colors.textPrimary,
+    fontSize: 18,
+    fontWeight: '600',
   },
 });

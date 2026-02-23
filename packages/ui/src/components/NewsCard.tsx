@@ -1,10 +1,16 @@
 import React from 'react';
-import { View, Text, StyleSheet, useWindowDimensions, Linking } from 'react-native';
+import {
+  View,
+  Text,
+  Image,
+  StyleSheet,
+  useWindowDimensions,
+  Pressable,
+  Linking,
+} from 'react-native';
 import { colors } from '../theme/colors';
 import { typography } from '../theme/typography';
 import { spacing } from '../theme/spacing';
-import { CategoryPill } from './CategoryPill';
-import { ActionBar } from './ActionBar';
 import type { NewsItem } from '@mintfeed/shared';
 
 interface NewsCardProps {
@@ -13,8 +19,9 @@ interface NewsCardProps {
 
 export const NewsCard = React.memo(function NewsCard({ item }: NewsCardProps) {
   const { height: screenHeight } = useWindowDimensions();
+  const imageHeight = screenHeight * 0.42;
 
-  const handleSource = () => {
+  const handleReadMore = () => {
     Linking.openURL(item.url);
   };
 
@@ -22,15 +29,32 @@ export const NewsCard = React.memo(function NewsCard({ item }: NewsCardProps) {
 
   return (
     <View style={[styles.card, { height: screenHeight }]}>
+      <View style={styles.imageContainer}>
+        <Image
+          source={{ uri: item.imageUrl }}
+          style={[styles.image, { height: imageHeight }]}
+          resizeMode="cover"
+        />
+        <View style={[styles.imageGradient, { height: imageHeight * 0.4, top: imageHeight * 0.6 }]} />
+      </View>
+
       <View style={styles.content}>
-        <CategoryPill category={item.category} />
-        <Text style={styles.headline}>{item.title}</Text>
-        <Text style={styles.summary}>{item.summary}</Text>
-        <Text style={styles.meta}>
+        <Text style={styles.meta} numberOfLines={1}>
           {item.source} · {timeAgo}
         </Text>
+
+        <Text style={styles.headline} numberOfLines={3}>
+          {item.title}
+        </Text>
+
+        <Text style={styles.summary} numberOfLines={5}>
+          {item.summary}
+        </Text>
+
+        <Pressable onPress={handleReadMore} style={styles.readMoreButton}>
+          <Text style={styles.readMoreText}>Read Full Article</Text>
+        </Pressable>
       </View>
-      <ActionBar onSource={handleSource} sourceName={item.source} />
     </View>
   );
 });
@@ -38,6 +62,7 @@ export const NewsCard = React.memo(function NewsCard({ item }: NewsCardProps) {
 function getTimeAgo(dateStr: string): string {
   const diff = Date.now() - new Date(dateStr).getTime();
   const minutes = Math.floor(diff / 60000);
+  if (minutes < 1) return 'just now';
   if (minutes < 60) return `${minutes}m ago`;
   const hours = Math.floor(minutes / 60);
   if (hours < 24) return `${hours}h ago`;
@@ -46,26 +71,58 @@ function getTimeAgo(dateStr: string): string {
 
 const styles = StyleSheet.create({
   card: {
+    backgroundColor: colors.background,
+  },
+  imageContainer: {
+    position: 'relative',
+  },
+  image: {
+    width: '100%',
     backgroundColor: colors.card,
-    borderCurve: 'continuous',
-    justifyContent: 'space-between',
+  },
+  imageGradient: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    backgroundColor: 'transparent',
+    // Gradient simulated via overlapping views — on native use LinearGradient if available
+    // For now, a semi-transparent overlay at the bottom of the image
+    borderTopWidth: 0,
   },
   content: {
     flex: 1,
-    justifyContent: 'center',
     paddingHorizontal: spacing.cardPaddingH,
-    gap: spacing.md,
+    paddingTop: spacing.lg,
+    gap: 12,
+  },
+  meta: {
+    ...typography.caption,
+    color: colors.primary,
+    textTransform: 'uppercase',
+    letterSpacing: 1,
   },
   headline: {
     ...typography.headline,
     color: colors.textPrimary,
+    fontSize: 24,
+    lineHeight: 32,
   },
   summary: {
     ...typography.body,
     color: colors.textSecondary,
+    lineHeight: 24,
   },
-  meta: {
-    ...typography.caption,
-    color: colors.textSecondary,
+  readMoreButton: {
+    marginTop: spacing.sm,
+    alignSelf: 'flex-start',
+    paddingVertical: 10,
+    paddingHorizontal: 20,
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: colors.primary,
+  },
+  readMoreText: {
+    ...typography.label,
+    color: colors.primary,
   },
 });

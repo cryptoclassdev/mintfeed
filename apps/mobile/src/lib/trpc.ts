@@ -1,16 +1,43 @@
 import { createTRPCReact } from '@trpc/react-query';
 import { httpBatchLink } from '@trpc/client';
+import Constants from 'expo-constants';
+import { Platform } from 'react-native';
 import type { AppRouter } from '@mintfeed/api/src/server';
-import { API_URL } from '@mintfeed/shared';
 
 export const trpc = createTRPCReact<AppRouter>();
 
+function getApiUrl(): string {
+  // Explicit override takes priority
+  if (process.env.EXPO_PUBLIC_API_URL) {
+    return process.env.EXPO_PUBLIC_API_URL;
+  }
+
+  // On web, localhost works directly
+  if (Platform.OS === 'web') {
+    return 'http://localhost:3000';
+  }
+
+  // On native, derive the host from Expo's dev server connection
+  const debuggerHost =
+    Constants.expoConfig?.hostUri ??
+    Constants.manifest2?.extra?.expoGo?.debuggerHost;
+
+  if (debuggerHost) {
+    const host = debuggerHost.split(':')[0];
+    return `http://${host}:3000`;
+  }
+
+  // Fallback
+  return 'http://localhost:3000';
+}
+
 export function getTRPCClient() {
+  const url = `${getApiUrl()}/trpc`;
+  console.log('[TRPC] Connecting to:', url);
+
   return trpc.createClient({
     links: [
-      httpBatchLink({
-        url: `${API_URL}/trpc`,
-      }),
+      httpBatchLink({ url }),
     ],
   });
 }
