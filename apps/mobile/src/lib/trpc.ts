@@ -14,7 +14,7 @@ function getApiUrl(): string {
 
   // On web, localhost works directly
   if (Platform.OS === 'web') {
-    return 'http://localhost:3000';
+    return 'http://localhost:3001';
   }
 
   // On native, derive the host from Expo's dev server connection
@@ -24,15 +24,15 @@ function getApiUrl(): string {
 
   if (debuggerHost) {
     const host = debuggerHost.split(':')[0];
-    return `http://${host}:3000`;
+    return `http://${host}:3001`;
   }
 
   // Fallback
-  return 'http://localhost:3000';
+  return 'http://localhost:3001';
 }
 
 export function getTRPCClient() {
-  const url = `${getApiUrl()}/trpc`;
+  const url = `${getApiUrl()}/api/trpc`;
   console.log('[TRPC] Connecting to:', url);
 
   return trpc.createClient({
