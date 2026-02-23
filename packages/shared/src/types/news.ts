@@ -7,6 +7,7 @@ export interface NewsItem {
   url: string;
   imageUrl: string;
   publishedAt: string;
+  tags?: string[];
 }
 
 export interface NewsFeedResponse {
